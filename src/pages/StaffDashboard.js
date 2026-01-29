@@ -1,4 +1,5 @@
-import React, { useContext, useState, useMemo } from 'react';
+import React, { useContext, useState, useMemo, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import StaffContext from '../context/StaffContext';
 import RequestsContext from '../context/RequestsContext';
 import NotificationsContext from '../context/NotificationsContext';
@@ -8,6 +9,19 @@ import '../App.css';
 
 export default function StaffDashboard() {
   const { currentStaff } = useContext(StaffContext);
+  const location = useLocation();
+  const [showSecurityWarning, setShowSecurityWarning] = useState(false);
+
+  useEffect(() => {
+    if (location.state?.showSecurityWarning) {
+      setShowSecurityWarning(true);
+      // Clear state so on refresh it doesn't show? 
+      // Actually standard behavior is fine, user won't likely refresh immediately.
+      // But let's keep it simple.
+      window.history.replaceState({}, document.title);
+    }
+  }, [location]);
+
   const { getRequestsForRole, updateRequestStatus } = useContext(RequestsContext);
   const { addNotification } = useContext(NotificationsContext);
   const { markAttendance, getAttendance, isAttendanceMarked } = useContext(AttendanceContext);
@@ -57,7 +71,7 @@ export default function StaffDashboard() {
   function handleReject(req) {
     const confirmed = window.confirm(`Are you sure you want to reject this ${req.type} request?`);
     if (!confirmed) return;
-    
+
     const isFinal = currentStaff.role === 'Principal';
     updateRequestStatus(req.id, 'Rejected', currentStaff.role, isFinal);
     addNotification(
@@ -124,7 +138,7 @@ export default function StaffDashboard() {
                         {req.place && <p><strong>Place:</strong> {req.place}</p>}
                         {req.duration && <p><strong>Duration:</strong> {req.duration} days</p>}
                         <p><strong>Approved By:</strong> {req.approvedBy}</p>
-                        
+
                         <div className="attendance-section">
                           {isMarked ? (
                             <p className="attendance-marked">
@@ -170,11 +184,41 @@ export default function StaffDashboard() {
     <div className="student-dashboard">
       <div className="dashboard-header">
         <div>
-          <h2>Welcome, {currentStaff?.role}!</h2>
+          <h2>Welcome, {currentStaff?.name || currentStaff?.role}!</h2>
           <span className="role-badge">{currentStaff?.role}</span>
         </div>
         <NotificationBell recipient={currentStaff?.role} />
       </div>
+
+      {showSecurityWarning && (
+        <div className="security-alert" style={{
+          backgroundColor: '#f8f9fa',
+          color: '#333',
+          padding: '12px 20px',
+          borderRadius: '8px',
+          marginBottom: '20px',
+          border: '1px solid #e9ecef',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
+        }}>
+          <span>Please save your password securely for future logins.</span>
+          <button
+            onClick={() => setShowSecurityWarning(false)}
+            style={{
+              background: 'transparent',
+              border: 'none',
+              fontSize: '18px',
+              cursor: 'pointer',
+              color: '#666'
+            }}
+          >
+            ×
+          </button>
+        </div>
+      )}
+
       <div className="dashboard-card">
         <p>You can view and approve/reject the following requests.</p>
 

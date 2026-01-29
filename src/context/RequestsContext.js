@@ -22,7 +22,7 @@ export function RequestsProvider({ children }) {
   useEffect(() => {
     try {
       localStorage.setItem('requests', JSON.stringify(requests));
-    } catch (e) {}
+    } catch (e) { }
   }, [requests]);
 
   function submitRequest(requestData) {
@@ -55,8 +55,20 @@ export function RequestsProvider({ children }) {
     return [];
   }
 
+  function deleteRequest(id, studentRoll) {
+    const req = requests.find((r) => r.id === id);
+    if (!req) return false;
+
+    // Only delete if it belongs to the student and is Pending
+    if (req.studentRoll === studentRoll && req.status === 'Pending') {
+      setRequests((prev) => prev.filter((r) => r.id !== id));
+      return true;
+    }
+    return false;
+  }
+
   return (
-    <RequestsContext.Provider value={{ requests, submitRequest, getRequestsForRole, updateRequestStatus }}>
+    <RequestsContext.Provider value={{ requests, submitRequest, getRequestsForRole, updateRequestStatus, deleteRequest }}>
       {children}
     </RequestsContext.Provider>
   );

@@ -29,6 +29,14 @@ export default function StudentLogin() {
           <label>Password
             <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
           </label>
+          <div style={{ textAlign: 'right', marginBottom: 10 }}>
+            <span
+              onClick={() => navigate('/student-forgot-password')}
+              style={{ color: '#2d8cff', cursor: 'pointer', fontSize: '0.9em' }}
+            >
+              Forgot Password?
+            </span>
+          </div>
           {error && <div className="form-error">{error}</div>}
           <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
             <button className="role-button" type="submit">Login</button>

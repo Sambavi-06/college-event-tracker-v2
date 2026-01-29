@@ -7,7 +7,7 @@ import '../App.css';
 
 export default function StudentDashboard() {
   const { currentStudent } = useContext(StudentContext);
-  const { requests } = useContext(RequestsContext);
+  const { requests, deleteRequest } = useContext(RequestsContext);
   const navigate = useNavigate();
   const [filterStatus, setFilterStatus] = useState('All');
   const [filterType, setFilterType] = useState('All');
@@ -25,6 +25,12 @@ export default function StudentDashboard() {
       return true;
     });
   }, [studentRequests, filterStatus, filterType, filterDateFrom, filterDateTo]);
+
+  const handleDelete = (req) => {
+    if (window.confirm("Are you sure you want to delete this request?")) {
+      deleteRequest(req.id, currentStudent.roll);
+    }
+  };
 
   return (
     <div className="student-dashboard">
@@ -44,7 +50,7 @@ export default function StudentDashboard() {
         {studentRequests.length > 0 && (
           <div className="requests-section">
             <h3>Your Requests</h3>
-            
+
             <div className="filter-section">
               <label>Status
                 <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
@@ -77,6 +83,15 @@ export default function StudentDashboard() {
                       <span className="request-type">{req.type}</span>
                       <span className="request-date">{new Date(req.date).toLocaleDateString()}</span>
                       <span className={`request-status ${req.status.toLowerCase()}`}>{req.status}</span>
+                      {req.status === 'Pending' && (
+                        <button
+                          className="delete-btn"
+                          onClick={() => handleDelete(req)}
+                          title="Delete Request"
+                        >
+                          🗑️
+                        </button>
+                      )}
                     </div>
                     <p><strong>Reason:</strong> {req.description}</p>
                     <p><strong>Time:</strong> {req.time}</p>

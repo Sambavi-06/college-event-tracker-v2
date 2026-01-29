@@ -22,7 +22,7 @@ export default function StaffLogin() {
   function handleSubmit(e) {
     e.preventDefault();
     setError(null);
-    
+
     if (role === 'Staff') {
       if (isCreating) {
         // Create account for Staff
@@ -50,10 +50,15 @@ export default function StaffLogin() {
         }
       }
     } else {
-      // Advisor, HOD, Principal - password only
-      const res = loginStaff(role, password);
+      // Advisor, HOD, Principal
+      if (!name.trim() || !password.trim()) {
+        setError('Name and password are required');
+        return;
+      }
+
+      const res = loginStaff(name.trim(), password, role);
       if (res.ok) {
-        navigate('/staff-dashboard');
+        navigate('/staff-dashboard', { state: { showSecurityWarning: true } });
       } else {
         setError(res.error || 'Login failed');
       }
@@ -65,11 +70,9 @@ export default function StaffLogin() {
       <div className="placeholder-card">
         <h2>{role} {isCreating && role === 'Staff' ? 'Account Creation' : 'Login'}</h2>
         <form className="simple-form" onSubmit={handleSubmit}>
-          {role === 'Staff' && (
-            <label>Name
-              <input value={name} onChange={(e) => setName(e.target.value)} required />
-            </label>
-          )}
+          <label>Name
+            <input value={name} onChange={(e) => setName(e.target.value)} required />
+          </label>
           <label>Password
             <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
           </label>

@@ -24,14 +24,14 @@ export function StaffProvider({ children }) {
   useEffect(() => {
     try {
       localStorage.setItem('staffAccounts', JSON.stringify(staffAccounts));
-    } catch (e) {}
+    } catch (e) { }
   }, [staffAccounts]);
 
   useEffect(() => {
     try {
       if (currentStaff) localStorage.setItem('currentStaff', JSON.stringify(currentStaff));
       else localStorage.removeItem('currentStaff');
-    } catch (e) {}
+    } catch (e) { }
   }, [currentStaff]);
 
   function createStaffAccount(name, password) {
@@ -53,10 +53,12 @@ export function StaffProvider({ children }) {
       }
       return { ok: false, error: 'Invalid name or password' };
     }
-    
-    // For Advisor, HOD, Principal - password 'admin' for all
+
+    // For Advisor, HOD, Principal
+    // nameOrRole is the Name credential
+    // role is passed explicitly
     if (password === 'admin') {
-      setCurrentStaff({ role: nameOrRole });
+      setCurrentStaff({ name: nameOrRole, role: role });
       return { ok: true };
     }
     return { ok: false, error: 'Invalid password' };

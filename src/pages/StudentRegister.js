@@ -7,6 +7,7 @@ export default function StudentRegister() {
   const { registerAndLogin } = useContext(StudentContext);
   const [roll, setRoll] = useState('');
   const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState(null);
   const navigate = useNavigate();
@@ -14,7 +15,7 @@ export default function StudentRegister() {
   function handleSubmit(e) {
     e.preventDefault();
     setError(null);
-    const res = registerAndLogin({ roll: roll.trim(), name: name.trim(), password });
+    const res = registerAndLogin({ roll: roll.trim(), name: name.trim(), email: email.trim(), password });
     if (res.ok) {
       navigate('/student-dashboard');
     } else {
@@ -32,6 +33,9 @@ export default function StudentRegister() {
           </label>
           <label>Name
             <input value={name} onChange={(e) => setName(e.target.value)} required />
+          </label>
+          <label>Email
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
           </label>
           <label>Password
             <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
